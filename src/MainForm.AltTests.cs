@@ -453,7 +453,7 @@ internal sealed partial class MainForm
         if ((winws & AltWinws.Other) != 0)
         {
             key += ":external";
-            note += " · сторонний winws.exe";
+            note += " · сторонний движок Flowseal";
         }
         return new AltLabRow { Key = key, Title = "Текущее подключение", Profile = session == null ? null : runningProfile, Note = note };
     }
@@ -516,7 +516,7 @@ internal sealed partial class MainForm
     private bool CheckAltConfiguration(AltLabRow row)
     {
         if (RequireAltIsolation(altSession) || altSession == null && row.Profile == null) return true;
-        row.Note = "Профиль прерван · winws.exe завершился. Учтены только предыдущие замеры.";
+        row.Note = "Профиль прерван · движок Flowseal завершился. Учтены только предыдущие замеры.";
         RenderAltTable();
         return false;
     }
@@ -780,7 +780,7 @@ internal sealed partial class MainForm
         if (!serviceIdle) throw new InvalidOperationException("Сравнение недоступно: служба zapret " + state + ".");
         AltWinws winws = ReadAltWinws(owned);
         if ((winws & AltWinws.Other) != 0)
-            throw new InvalidOperationException("Сравнение недоступно, пока запущен сторонний winws.exe.");
+            throw new InvalidOperationException("Сравнение недоступно, пока запущен сторонний движок Flowseal.");
         return (winws & AltWinws.Owned) != 0;
     }
 
@@ -815,7 +815,7 @@ internal sealed partial class MainForm
     private static AltWinws ReadAltWinws(Session owned)
     {
         AltWinws result = AltWinws.None;
-        var processes = Process.GetProcessesByName("winws");
+        var processes = FindWinwsProcesses();
         try
         {
             foreach (Process process in processes)

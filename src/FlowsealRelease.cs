@@ -135,7 +135,7 @@ internal sealed class FlowsealRelease
         {
             string full = Path.GetFullPath(executable);
             string bin = Path.GetDirectoryName(full);
-            if (!SamePath(Path.GetFileName(full), "winws.exe") || !SamePath(Path.GetFileName(bin), "bin"))
+            if (!ProfileFiles.IsWinwsExecutableName(Path.GetFileName(full)) || !SamePath(Path.GetFileName(bin), "bin"))
                 return new ServiceInfo(true, executable, null, null);
             string folder = Path.GetDirectoryName(bin);
             CheckDirectoryChain(bin);
@@ -511,7 +511,7 @@ internal sealed class FlowsealRelease
     {
         token.ThrowIfCancellationRequested();
         return IsPlain(Path.Combine(folder, "service.bat"), false) && IsPlain(Path.Combine(folder, "bin"), true) &&
-            IsPlain(Path.Combine(folder, "bin", "winws.exe"), false) && IsPlain(Path.Combine(folder, "lists"), true) &&
+            ProfileFiles.WinwsExecutablePaths(folder).Any(path => IsPlain(path, false)) && IsPlain(Path.Combine(folder, "lists"), true) &&
             ProfileFiles.Profiles(folder).Any(name => IsPlain(Path.Combine(folder, name), false));
     }
 

@@ -130,7 +130,7 @@ internal sealed partial class MainForm : Form
     private void LoadFolder(string folder, bool persist)
     {
         if (session != null || AltTestsRunning) return;
-        if (!ProfileFiles.IsBundle(folder)) throw new IOException("В папке нужны service.bat, bin\\winws.exe и папка lists.");
+        if (!ProfileFiles.IsBundle(folder)) throw new IOException("В папке нужны service.bat, папка lists и один из файлов bin\\winws.exe или bin\\winws2.exe.");
         string[] available = ProfileFiles.Profiles(folder);
         string last = preferences.Profile;
         preferences.Folder = Path.GetFullPath(folder);
@@ -205,7 +205,7 @@ internal sealed partial class MainForm : Form
         }
         if (HasExternalProcess())
         {
-            MessageBox.Show(this, "Ранее запущенный winws.exe активен. Остановите его обычным способом перед выбором нового профиля.", Text,
+            MessageBox.Show(this, "Ранее запущенный winws.exe или winws2.exe активен. Остановите его обычным способом перед выбором нового профиля.", Text,
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -233,7 +233,7 @@ internal sealed partial class MainForm : Form
     {
         if (session == null) return;
         bool running = false;
-        var found = Process.GetProcessesByName("winws");
+        var found = FindWinwsProcesses();
         try
         {
             foreach (Process process in found)
@@ -249,28 +249,33 @@ internal sealed partial class MainForm : Form
             preferences.LastWorkingProfile = runningProfile;
             preferences.LastWorkingFolder = preferences.Folder;
             SavePreferences();
-            Log("winws.exe работает. Профиль " + runningProfile + ". Последний рабочий профиль сохранён.");
+            Log("Движок Flowseal работает. Профиль " + runningProfile + ". Последний рабочий профиль сохранён.");
         }
         bool completed = !session.IsActive;
         if (completed)
         {
-            Log(hadProcess || running ? "Сеанс завершился." : "Батник завершился до обнаружения winws.exe. Проверьте вывод в его окне или откройте диагностику Flowseal.");
+            Log(hadProcess || running ? "Сеанс завершился." : "Батник завершился до обнаружения движка Flowseal. Проверьте вывод в его окне или откройте диагностику Flowseal.");
             session.Dispose();
             session = null;
             restartNeeded = false;
         }
         else if (!running && DateTime.UtcNow - started > TimeSpan.FromSeconds(30) && !hadProcess)
         {
-            status.Text = "Ожидание winws.exe · проверьте окно профиля";
+            status.Text = "Ожидание движка Flowseal · проверьте окно профиля";
             return;
         }
         hadProcess = running;
         RefreshControls();
     }
 
+    private static Process[] FindWinwsProcesses()
+    {
+        return Process.GetProcessesByName("winws").Concat(Process.GetProcessesByName("winws2")).ToArray();
+    }
+
     private static bool HasExternalProcess()
     {
-        var found = Process.GetProcessesByName("winws");
+        var found = FindWinwsProcesses();
         foreach (Process process in found) process.Dispose();
         return found.Length > 0;
     }

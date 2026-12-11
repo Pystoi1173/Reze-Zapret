@@ -18,7 +18,19 @@ internal static class ProfileFiles
     public static bool IsBundle(string root)
     {
         return !String.IsNullOrWhiteSpace(root) && File.Exists(Path.Combine(root, "service.bat")) &&
-               Directory.Exists(Path.Combine(root, "lists")) && File.Exists(Path.Combine(root, "bin", "winws.exe"));
+               Directory.Exists(Path.Combine(root, "lists")) && WinwsExecutablePaths(root).Any(File.Exists);
+    }
+
+    private static readonly string[] WinwsExecutableNames = { "winws.exe", "winws2.exe" };
+
+    internal static IEnumerable<string> WinwsExecutablePaths(string root)
+    {
+        return WinwsExecutableNames.Select(name => Path.Combine(root, "bin", name));
+    }
+
+    internal static bool IsWinwsExecutableName(string name)
+    {
+        return WinwsExecutableNames.Contains(name, StringComparer.OrdinalIgnoreCase);
     }
 
     public static string[] Profiles(string root)
@@ -40,7 +52,7 @@ internal static class ProfileFiles
         if (file.Length > 1024 * 1024) return "Файл профиля слишком большой.";
         string text = File.ReadAllText(path, Encoding.Default);
         if (text.IndexOf("winws", StringComparison.OrdinalIgnoreCase) < 0)
-            return "В профиле не найден запуск winws.exe.";
+            return "В профиле не найден запуск движка Flowseal (winws.exe или winws2.exe).";
         return null;
     }
 
