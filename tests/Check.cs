@@ -48,7 +48,7 @@ internal static class Check
     {
         Directory.CreateDirectory(Path.Combine(bundle, "lists"));
         Directory.CreateDirectory(Path.Combine(bundle, "bin"));
-        File.WriteAllBytes(Path.Combine(bundle, "bin", "winws.exe"), new byte[0]);
+        File.WriteAllBytes(Path.Combine(bundle, "bin", "winws2.exe"), new byte[0]);
         File.WriteAllText(Path.Combine(bundle, "service.bat"), "");
         File.WriteAllText(Path.Combine(bundle, "general.bat"), "");
         File.WriteAllText(Path.Combine(bundle, TreeProfile), "@echo off\r\nstart \"Synthetic profile\" /min \".\\SessionCheck.exe\" --worker\r\n");
@@ -57,7 +57,13 @@ internal static class Check
 
     private static void CheckProfileFiles(string bundle)
     {
-        Require(ProfileFiles.IsBundle(bundle), "Synthetic bundle was not recognized.");
+        string engine = Path.Combine(bundle, "bin", "winws2.exe");
+        Require(ProfileFiles.IsBundle(bundle), "Synthetic winws2 bundle was not recognized.");
+        File.Delete(engine);
+        File.WriteAllBytes(Path.Combine(bundle, "bin", "winws.exe"), new byte[0]);
+        Require(ProfileFiles.IsBundle(bundle), "Legacy winws bundle was not recognized.");
+        File.Delete(Path.Combine(bundle, "bin", "winws.exe"));
+        File.WriteAllBytes(engine, new byte[0]);
         Require(ProfileFiles.Profiles(bundle).SequenceEqual(new[] { "general.bat", TreeProfile }), "Profile discovery or ordering failed.");
         string list = ProfileFiles.ListPath(bundle, false);
         string backup = list + ".reze.bak";
